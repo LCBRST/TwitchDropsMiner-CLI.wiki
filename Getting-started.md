@@ -189,10 +189,26 @@ If renewal keeps failing the miner does not break: it retries with a backoff,
 keeps using the current session, and falls back to `cookies.jar` once the session
 really expires. Run the helper again to get a fresh one.
 
-> **On Ubuntu 20.04 and newer**, `apt install chromium` installs a *snap*
-> wrapper, which generally cannot be used this way. Install Google Chrome's
-> `.deb`, use Debian's `chromium`, or run the miner in a container with Alpine's
-> `apk add chromium`.
+### Installing a browser on Linux
+
+> **Do not use `apt install chromium` on Ubuntu 20.04 or newer.** That installs a
+> *snap* wrapper, which generally cannot be used for this. Flatpak has the same
+> problem.
+
+| Distribution | |
+|---|---|
+| Debian / Ubuntu | Google Chrome's `.deb`:<br>`wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb`<br>`sudo apt install ./google-chrome-stable_current_amd64.deb`<br>On ARM use `..._current_arm64.deb` |
+| Fedora / RHEL | `sudo dnf install https://dl.google.com/linux/direct/google-chrome-stable_current_x86_64.rpm` |
+| Debian (proper) | `sudo apt install chromium` — a real package here, unlike on Ubuntu |
+| Arch | `sudo pacman -S chromium` |
+| Alpine, containers | `apk add chromium` |
+| No root at all | `pip install playwright && playwright install chromium` — puts a Chromium in your home directory, no system packages needed |
+
+Then check it: `google-chrome --version` (or `chromium --version`) should print a
+version, and `helper` should change to `renewal: automatic, using …`.
+
+Running as root — inside a container, for instance — is handled for you: the
+browser is started with `--no-sandbox`, which Chromium requires in that case.
 
 ## Everyday use
 

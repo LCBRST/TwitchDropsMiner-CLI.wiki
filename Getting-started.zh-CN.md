@@ -174,9 +174,25 @@ helper renew
 续签一直失败也不会把程序搞坏：它会退避重试，期间照常使用当前会话；等会话真过期了，
 自动退回 `cookies.jar`。那时候重新跑一次助手登录即可。
 
-> **Ubuntu 20.04 及更新的版本**上，`apt install chromium` 装的是 snap 包装，
-> 基本没法这么用。请改装 Google Chrome 的 `.deb`，或者 Debian 的 `chromium`，
-> 或者在容器里用 Alpine 的 `apk add chromium`。
+### Linux 上怎么装浏览器
+
+> **Ubuntu 20.04 及更新的版本上，不要用 `apt install chromium`。** 那装出来的是 snap 包装，
+> 基本没法这么用。flatpak 也一样。
+
+| 发行版 | |
+|---|---|
+| Debian / Ubuntu | 用 Google Chrome 的 `.deb`：<br>`wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb`<br>`sudo apt install ./google-chrome-stable_current_amd64.deb`<br>ARM 机器把文件名换成 `..._current_arm64.deb` |
+| Fedora / RHEL | `sudo dnf install https://dl.google.com/linux/direct/google-chrome-stable_current_x86_64.rpm` |
+| Debian 本家 | `sudo apt install chromium` —— 这里是**真正的包**，跟 Ubuntu 不一样 |
+| Arch | `sudo pacman -S chromium` |
+| Alpine / 容器 | `apk add chromium` |
+| 完全没有 root | `pip install playwright && playwright install chromium` —— 把 Chromium 装在你自己的家目录里，不需要任何系统包 |
+
+装完验一下：`google-chrome --version`（或 `chromium --version`）能打印版本号，
+然后 `helper` 里的续签状态应该变成 `renewal: automatic, using …`。
+
+以 root 运行的情况（比如在容器里）已经处理好了：会自动加 `--no-sandbox`，
+这是 Chromium 在那种环境下所要求的。
 
 ## 日常使用
 
