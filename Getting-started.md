@@ -38,7 +38,7 @@ The mining engine is the upstream one and is not modified.
 | Network | outbound HTTPS to `twitch.tv`, `gql.twitch.tv`, `spade.twitch.tv` |
 | Browser | *only* for automatic login renewal — see [below](#keeping-the-login-alive) |
 
-Roughly 60 MB of RAM, and no bandwidth beyond API traffic.
+About 65 MB of RAM once it is mining, and no bandwidth beyond API traffic.
 
 ## Install
 
@@ -117,14 +117,17 @@ It prints something like:
 ```
 login helper endpoint: enabled
 bound to: http://0.0.0.0:8090
-reachable at: http://192.168.1.10:8090
-on the machine with a browser, run: tdm-login-helper --tdm http://192.168.1.10:8090
+reachable at: http://192.0.2.10:8090
+on the machine with a browser, run: tdm-login-helper --tdm http://192.0.2.10:8090
 if the helper runs on this same machine, use: tdm-login-helper --tdm http://127.0.0.1:8090
 ```
 
 `0.0.0.0` is a *listening* address — nothing can connect to it. Use the
 `reachable at` address from another machine, or `127.0.0.1` when the helper runs
 on the miner itself.
+
+**The addresses above are an example.** Use the ones your own miner prints;
+`192.0.2.x` is a reserved documentation range that will never be your machine.
 
 Allow the port through your firewall if you are connecting from elsewhere.
 
@@ -135,7 +138,7 @@ Download the login helper from
 — pick the archive matching the **desktop's** OS and CPU, not the miner's.
 
 ```bash
-tdm-login-helper --tdm http://192.168.1.10:8090
+tdm-login-helper --tdm <miner-address>
 ```
 
 Sign into Twitch in the Chrome window it opens, including any 2FA. Wait for it to

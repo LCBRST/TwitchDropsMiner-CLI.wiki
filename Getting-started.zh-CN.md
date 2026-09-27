@@ -35,7 +35,7 @@ TwitchDropsMiner 的命令行版本。上游通过在 GraphQL 层伪造"正在�
 | 网络 | 能出站访问 `twitch.tv`、`gql.twitch.tv`、`spade.twitch.tv` 的 HTTPS |
 | 浏览器 | 只有自动续签需要，见[让登录保持有效](#让登录保持有效) |
 
-内存占用大约 60 MB，带宽方面除了 API 请求本身没有额外开销。
+挂机时内存占用约 65 MB，带宽方面除了 API 请求本身没有额外开销。
 
 ## 安装
 
@@ -108,13 +108,16 @@ helper on
 ```
 login helper endpoint: enabled
 bound to: http://0.0.0.0:8090
-reachable at: http://192.168.1.10:8090
-on the machine with a browser, run: tdm-login-helper --tdm http://192.168.1.10:8090
+reachable at: http://192.0.2.10:8090
+on the machine with a browser, run: tdm-login-helper --tdm http://192.0.2.10:8090
 if the helper runs on this same machine, use: tdm-login-helper --tdm http://127.0.0.1:8090
 ```
 
 `0.0.0.0` 是**监听**地址，连不上它。助手在别的机器上，就用 `reachable at` 那行的地址；
 助手和 miner 在同一台机器上，用 `127.0.0.1` 那条。
+
+**上面那个地址只是示例**，要用你自己 miner 打印出来的那个。`192.0.2.x` 是保留给文档的
+地址段，永远不会是你的机器。
 
 跨机器连的话记得在防火墙上放行这个端口。
 
@@ -124,7 +127,7 @@ if the helper runs on this same machine, use: tdm-login-helper --tdm http://127.
 下载登录助手 —— 注意选**桌面那台机器**的系统和 CPU，不是 miner 的。
 
 ```bash
-tdm-login-helper --tdm http://192.168.1.10:8090
+tdm-login-helper --tdm <miner 地址>
 ```
 
 在它弹出的 Chrome 窗口里正常登录 Twitch（该输 2FA 就输），等它提示成功。之后它会关掉 Chrome、
