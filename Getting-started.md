@@ -118,16 +118,17 @@ helper on
 It prints something like:
 
 ```
-login helper endpoint: enabled
-bound to: http://0.0.0.0:8090
-reachable at: http://192.0.2.10:8090
-on the machine with a browser, run: tdm-login-helper --tdm http://192.0.2.10:8090
-if the helper runs on this same machine, use: tdm-login-helper --tdm http://127.0.0.1:8090
+login helper: enabled
+listening on 0.0.0.0:8090
+from another machine: http://192.0.2.10:8090
+the helper runs on this machine: http://127.0.0.1:8090
+run it where Chrome is installed: tdm-login-helper --tdm http://192.0.2.10:8090
 ```
 
-`0.0.0.0` is a *listening* address — nothing can connect to it. Use the
-`reachable at` address from another machine, or `127.0.0.1` when the helper runs
-on the miner itself.
+`0.0.0.0` is a *listening* address — nothing can connect to it. From another
+machine, use the address on the `from another machine` line. If the miner has
+more than one — a VPN, a container bridge — they are all listed, and one of them
+is a line reminding you to pick whichever the helper can reach.
 
 **The addresses above are an example.** Use the ones your own miner prints;
 `192.0.2.x` is a reserved documentation range that will never be your machine.

@@ -110,18 +110,21 @@ helper on
 输出大概长这样：
 
 ```
-login helper endpoint: enabled
-bound to: http://0.0.0.0:8090
-reachable at: http://192.0.2.10:8090
-on the machine with a browser, run: tdm-login-helper --tdm http://192.0.2.10:8090
-if the helper runs on this same machine, use: tdm-login-helper --tdm http://127.0.0.1:8090
+login helper: enabled
+listening on 0.0.0.0:8090
+from another machine: http://192.0.2.10:8090
+the helper runs on this machine: http://127.0.0.1:8090
+run it where Chrome is installed: tdm-login-helper --tdm http://192.0.2.10:8090
 ```
 
-`0.0.0.0` 是**监听**地址，连不上它。助手在别的机器上，就用 `reachable at` 那行的地址；
+`0.0.0.0` 是**监听**地址，连不上它。助手在别的机器上，就用"从别的机器连"那行的地址；
 助手和 miner 在同一台机器上，用 `127.0.0.1` 那条。
 
-**上面那个地址只是示例**，要用你自己 miner 打印出来的那个。`192.0.2.x` 是保留给文档的
-地址段，永远不会是你的机器。
+**miner 有多个地址时**（比如同时有 VPN、Docker 网桥），它们会全部列出来，并提示你用助手那边
+能连通的那个。
+
+**上面那些地址只是示例**，要用你自己 miner 打印出来的。`192.0.2.x` 是保留给文档的地址段，
+永远不会是你的机器。
 
 跨机器连的话记得在防火墙上放行这个端口。
 
