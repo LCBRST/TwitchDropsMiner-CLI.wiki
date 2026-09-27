@@ -44,12 +44,15 @@ About 65 MB of RAM once it is mining, and no bandwidth beyond API traffic.
 
 ### Prebuilt binary
 
-Grab the build for your platform from
-[Releases](https://github.com/LCBRST/TwitchDropsMiner-CLI/releases), then:
+From [Releases](https://github.com/LCBRST/TwitchDropsMiner-CLI/releases) there
+are two builds, `TwitchDropsMiner-CLI_Linux` and `TwitchDropsMiner-CLI_Windows.exe`.
+There is no prebuilt macOS binary — on a Mac, use the source install below.
 
 ```bash
-chmod +x ./twitch-drops-miner-cli
-./twitch-drops-miner-cli
+chmod +x ./TwitchDropsMiner-CLI_Linux && ./TwitchDropsMiner-CLI_Linux    # Linux
+```
+```powershell
+.\TwitchDropsMiner-CLI_Windows.exe                                     # Windows
 ```
 
 ### From source
@@ -58,7 +61,7 @@ chmod +x ./twitch-drops-miner-cli
 git clone https://github.com/LCBRST/TwitchDropsMiner-CLI.git
 cd TwitchDropsMiner-CLI
 python3 -m venv venv
-venv/bin/pip install -U pip wheel
+venv/bin/pip install -U pip wheel          # Windows: venv\Scripts\pip
 venv/bin/pip install -r requirements.txt
 python main.py
 ```
@@ -170,6 +173,7 @@ else about the machine changes — no display, no desktop.
 
   ```
   set renewal_browser_path C:\Program Files\Google\Chrome\Application\chrome.exe
+  set renewal_browser_path /usr/bin/google-chrome      # Linux and macOS
   ```
 
 - `helper` reports the state: `renewal: automatic, using ...`, or
@@ -225,7 +229,7 @@ really expires. Run the helper again to get a fresh one.
 | `mode [priority_only \| ending_soonest \| low_avbl_first]` | what to mine when nothing on the priority list is available |
 | `proxy [<url> \| clear]` | HTTP proxy |
 | `lang [code]` | interface language |
-| `quality [0..6]` | connection timeout multiplier — raise it on a slow link |
+| `quality [0..2]` | connection timeout multiplier — raise it on a slow link |
 | `get [key]` / `set <key> <value>` | read and write any setting |
 | `save` | write settings now |
 
@@ -248,8 +252,11 @@ installation; both are credentials, so keep them private and never commit them.
 
 ## Running it as a service
 
-`--no-shell` keeps it running without an interactive prompt. A minimal systemd
-unit:
+`--no-shell` keeps it running without an interactive prompt, which is what you want
+under a supervisor. The built-in watchdog already restarts the worker on a crash,
+so add `--no-watchdog` when something else is supervising it too.
+
+**Linux (systemd):**
 
 ```ini
 [Unit]
@@ -258,7 +265,7 @@ After=network-online.target
 
 [Service]
 WorkingDirectory=/opt/tdm
-ExecStart=/opt/tdm/venv/bin/python /opt/tdm/main.py --no-shell
+ExecStart=/opt/tdm/venv/bin/python /opt/tdm/main.py --no-shell --no-watchdog
 Restart=always
 User=tdm
 
@@ -266,10 +273,22 @@ User=tdm
 WantedBy=multi-user.target
 ```
 
-The built-in watchdog already restarts the worker on a crash; add `--no-watchdog`
-under an external supervisor like this one so the two do not fight.
+**Windows (Task Scheduler):** run this from an elevated prompt, adjusting the
+paths — use `pythonw.exe` so no console window appears:
 
-Stop it by sending SIGTERM (`systemctl stop`), which shuts down cleanly.
+```powershell
+schtasks /create /tn TwitchDropsMiner /sc onstart /ru %USERNAME% ^
+  /tr "C:\tdm\venv\Scripts\pythonw.exe C:\tdm\main.py --no-shell --no-watchdog"
+```
+
+Paths containing spaces need extra quoting; [NSSM](https://nssm.cc/) is easier if
+you want a real service that restarts on failure.
+
+**macOS (launchd):** a LaunchAgent with `RunAtLoad` and `KeepAlive`, running the
+same command.
+
+Closing the console window stops it on every platform, so run it under the
+supervisor rather than by hand.
 
 ## Troubleshooting
 
@@ -288,8 +307,8 @@ nothing beyond a higher `quality`.
 
 **The helper reports `SESSION_HELPER_NETWORK`.** It cannot reach the miner. Check
 that `helper` shows `enabled`, that the port is listening
-(`netstat -ano | findstr 8090` on Windows), that you used `127.0.0.1` rather than
-`0.0.0.0`, and that the firewall allows it.
+(`ss -ltnp | grep 8090` on Linux, `netstat -ano | findstr 8090` on Windows), that
+you used `127.0.0.1` rather than `0.0.0.0`, and that the firewall allows it.
 
 **The helper reports `SESSION_HELPER_REJECTED`.** The miner refused the session;
 the log line `Rejected an imported session: <code>` says why:

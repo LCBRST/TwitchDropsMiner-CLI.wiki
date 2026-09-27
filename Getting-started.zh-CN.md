@@ -41,11 +41,15 @@ TwitchDropsMiner 的命令行版本。上游通过在 GraphQL 层伪造"正在�
 
 ### 用现成的构建
 
-到 [Releases](https://github.com/LCBRST/TwitchDropsMiner-CLI/releases) 下载对应平台的包：
+[Releases](https://github.com/LCBRST/TwitchDropsMiner-CLI/releases) 里只有两个构建：
+`TwitchDropsMiner-CLI_Linux` 和 `TwitchDropsMiner-CLI_Windows.exe`。**没有 macOS 预构建**，
+Mac 请用下面的源码安装。
 
 ```bash
-chmod +x ./twitch-drops-miner-cli
-./twitch-drops-miner-cli
+chmod +x ./TwitchDropsMiner-CLI_Linux && ./TwitchDropsMiner-CLI_Linux   # Linux
+```
+```powershell
+.\TwitchDropsMiner-CLI_Windows.exe                                     # Windows
 ```
 
 ### 从源码安装
@@ -54,7 +58,7 @@ chmod +x ./twitch-drops-miner-cli
 git clone https://github.com/LCBRST/TwitchDropsMiner-CLI.git
 cd TwitchDropsMiner-CLI
 python3 -m venv venv
-venv/bin/pip install -U pip wheel
+venv/bin/pip install -U pip wheel          # Windows 上是 venv\Scripts\pip
 venv/bin/pip install -r requirements.txt
 python main.py
 ```
@@ -156,6 +160,7 @@ helper
 
   ```
   set renewal_browser_path C:\Program Files\Google\Chrome\Application\chrome.exe
+  set renewal_browser_path /usr/bin/google-chrome      # Linux 和 macOS
   ```
 
 - `helper` 会显示续签状态：`renewal: automatic, using ...`，或者 `renewal: unavailable - <原因>`。
@@ -208,7 +213,7 @@ helper renew
 | `mode [priority_only \| ending_soonest \| low_avbl_first]` | 优先列表里没得挂时挂什么 |
 | `proxy [<url> \| clear]` | HTTP 代理 |
 | `lang [code]` | 界面语言 |
-| `quality [0..6]` | 连接超时倍数，网络慢就调高 |
+| `quality [0..2]` | 连接超时倍数，网络慢就调高 |
 | `get [键]` / `set <键> <值>` | 读写任意一项设置 |
 | `save` | 立即写盘 |
 
@@ -231,7 +236,10 @@ helper renew
 
 ## 作为服务运行
 
-加 `--no-shell` 就不会起交互提示符，适合交给 systemd 之类的守护。一个最小配置：
+加 `--no-shell` 就不会起交互提示符，适合交给守护进程管理。程序自带看门狗，worker 崩了会自己
+拉起来，所以**交给外部 supervisor 时要加 `--no-watchdog`**，不然两边会打架。
+
+**Linux（systemd）：**
 
 ```ini
 [Unit]
@@ -240,7 +248,7 @@ After=network-online.target
 
 [Service]
 WorkingDirectory=/opt/tdm
-ExecStart=/opt/tdm/venv/bin/python /opt/tdm/main.py --no-shell
+ExecStart=/opt/tdm/venv/bin/python /opt/tdm/main.py --no-shell --no-watchdog
 Restart=always
 User=tdm
 
@@ -248,10 +256,20 @@ User=tdm
 WantedBy=multi-user.target
 ```
 
-程序自带看门狗，worker 崩了会自己拉起来。用外部 supervisor（比如上面这种）时记得加
-`--no-watchdog`，不然两边会打架。
+**Windows（任务计划程序）：** 在管理员命令提示符里执行，路径按实际改；用 `pythonw.exe`
+可以不弹控制台窗口：
 
-停的时候发 SIGTERM（`systemctl stop`）就能干净退出。
+```powershell
+schtasks /create /tn TwitchDropsMiner /sc onstart /ru %USERNAME% ^
+  /tr "C:\tdm\venv\Scripts\pythonw.exe C:\tdm\main.py --no-shell --no-watchdog"
+```
+
+路径里有空格的话引号还要再套一层；想让它像真正的服务那样失败自动重启，用
+[NSSM](https://nssm.cc/) 更省事。
+
+**macOS（launchd）：** 写个带 `RunAtLoad` 和 `KeepAlive` 的 LaunchAgent，跑同一条命令。
+
+三个平台上，关掉控制台窗口都会把它杀掉，所以要交给 supervisor 而不是手动开着。
 
 ## 排错
 
@@ -267,8 +285,8 @@ quality 2
 软路由上那种透明代理通常什么都不用配，把 `quality` 调高基本就够。
 
 **助手报 `SESSION_HELPER_NETWORK`。** 连不上 miner。依次检查：`helper` 里显示 `enabled` 了吗；
-端口在监听吗（Windows 上 `netstat -ano | findstr 8090`）；地址用的是 `127.0.0.1` 而不是 `0.0.0.0` 吗；
-防火墙放行了吗。
+端口在监听吗（Linux 上 `ss -ltnp | grep 8090`，Windows 上 `netstat -ano | findstr 8090`）；
+地址用的是 `127.0.0.1` 而不是 `0.0.0.0` 吗；防火墙放行了吗。
 
 **助手报 `SESSION_HELPER_REJECTED`。** miner 拒了这个会话，日志里的
 `Rejected an imported session: <码>` 会写明原因：
