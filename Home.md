@@ -1,5 +1,7 @@
 # TwitchDropsMiner CLI
 
+> 🌐 **English** · [中文](Home.zh-CN)
+
 A headless, pure command-line build of
 [TwitchDropsMiner](https://github.com/DevilXD/TwitchDropsMiner). It mines timed
 Twitch drops by imitating "still watching" heartbeats at the GraphQL layer, so
